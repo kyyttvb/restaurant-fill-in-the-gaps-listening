@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Night at the Restaurant — Listening Practice</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter (clean UI) & Playfair Display (elegant restaurant serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            cream: '#FDFBF7',
+            parchment: '#F7F1E5',
+            terracotta: '#D96B43',
+            sage: '#5E8C6A',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle smooth transitions and custom input styling */
+    body {
+      background-color: #FDFBF7;
+      color: #292524;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .blank-input {
+      transition: all 0.2s ease;
+    }
+
+    .blank-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(217, 107, 67, 0.2);
+      border-color: #D96B43;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Sticky Top Header with Progress Bar -->
+  <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex items-center justify-between gap-4 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <!-- Restaurant Cloche / Utensils Icon -->
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-terracotta to-amber-500 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+              <path d="M7 2v20"/>
+              <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif font-bold text-base sm:text-lg text-stone-800 leading-tight">
+              A Night at the Restaurant
+            </h1>
+            <p class="text-xs text-stone-500 font-medium">Listening Practice</p>
+          </div>
+        </div>
+
+        <!-- Step Indicator -->
+        <div id="step-badge" class="px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 text-xs sm:text-sm font-semibold border border-amber-200/70 shrink-0">
+          Page 1 of 9
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-stone-200/80 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-terracotta via-amber-500 to-sage rounded-full transition-all duration-500 ease-out" style="width: 11%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Dynamic Page Container -->
+    <div id="app-container" class="fade-in"></div>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="py-6 text-center text-xs text-stone-400">
+    <p>A Night at the Restaurant &bull; Interactive English Listening Practice</p>
+  </footer>
+
+  <!-- Application Script -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. SPEAKER COLOR CONFIGURATION (STRICTLY CONSISTENT)
+     * =========================================================================
+     */
+    const SPEAKERS = {
+      Emma: {
+        name: 'Emma',
+        badgeBg: 'bg-pink-100',
+        badgeText: 'text-pink-700',
+        badgeBorder: 'border-pink-200',
+        cardBg: 'bg-pink-50/40',
+        leftBorder: 'border-l-pink-500',
+        pillActive: 'bg-pink-600 text-white border-pink-600 shadow-sm',
+        pillIdle: 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100',
+      },
+      Jack: {
+        name: 'Jack',
+        badgeBg: 'bg-blue-100',
+        badgeText: 'text-blue-700',
+        badgeBorder: 'border-blue-200',
+        cardBg: 'bg-blue-50/40',
+        leftBorder: 'border-l-blue-600',
+        pillActive: 'bg-blue-600 text-white border-blue-600 shadow-sm',
+        pillIdle: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100',
+      },
+      Tom: {
+        name: 'Tom',
+        badgeBg: 'bg-emerald-100',
+        badgeText: 'text-emerald-700',
+        badgeBorder: 'border-emerald-200',
+        cardBg: 'bg-emerald-50/40',
+        leftBorder: 'border-l-emerald-600',
+        pillActive: 'bg-emerald-600 text-white border-emerald-600 shadow-sm',
+        pillIdle: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
+      },
+      Sophie: {
+        name: 'Sophie',
+        badgeBg: 'bg-violet-100',
+        badgeText: 'text-violet-700',
+        badgeBorder: 'border-violet-200',
+        cardBg: 'bg-violet-50/40',
+        leftBorder: 'border-l-violet-600',
+        pillActive: 'bg-violet-600 text-white border-violet-600 shadow-sm',
+        pillIdle: 'bg-violet-50 text-violet-700 border-violet-200 hover:bg-violet-100',
+      },
+      Waiter: {
+        name: 'Waiter',
+        badgeBg: 'bg-amber-100',
+        badgeText: 'text-amber-800',
+        badgeBorder: 'border-amber-200',
+        cardBg: 'bg-amber-50/40',
+        leftBorder: 'border-l-amber-600',
+        pillActive: 'bg-amber-600 text-white border-amber-600 shadow-sm',
+        pillIdle: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100',
+      },
+      Manager: {
+        name: 'Manager',
+        badgeBg: 'bg-teal-100',
+        badgeText: 'text-teal-700',
+        badgeBorder: 'border-teal-200',
+        cardBg: 'bg-teal-50/40',
+        leftBorder: 'border-l-teal-600',
+        pillActive: 'bg-teal-600 text-white border-teal-600 shadow-sm',
+        pillIdle: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100',
+      },
+    };
+
+    /**
+     * =========================================================================
+     * 2. DIALOGUE PAGES DATA (PAGES 1–8)
+     * Words inside [square brackets] are automatically parsed into input fields.
+     * =========================================================================
+     */
+    const DIALOGUE_PAGES = [
+      {
+        id: 1,
+        partLabel: 'Part 1',
+        title: 'A hungry evening',
+        sections: [
+          {
+            audioNumber: 1,
+            audioSrc: 'audio/1.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'Emma, Jack, Sophie and Tom are travelling abroad. They have spent the whole day exploring a new city. Now they are tired and hungry.'
+              },
+              { type: 'line', speaker: 'Emma', text: "Oh, I'm so [hungry]! Shall we find a [restaurant]?" },
+              { type: 'line', speaker: 'Jack', text: "Good idea! I'd like a big pizza. And maybe a burger. And some [dessert]!" },
+              { type: 'line', speaker: 'Tom', text: "You always want to [eat] everything!" },
+              { type: 'line', speaker: 'Sophie', text: "Look! There's a nice restaurant across the [street]. It has good reviews." },
+              { type: 'line', speaker: 'Emma', text: "Great! [Shall we] go there?" },
+              { type: 'line', speaker: 'Tom', text: "Wait a minute. Can I [check the prices] first? I don't want to spend all my money on one dinner." },
+              { type: 'line', speaker: 'Jack', text: "Tom, [please]! We are on holiday!" },
+              { type: 'line', speaker: 'Tom', text: "Yes, but [money] doesn't grow on trees!" },
+              { type: 'line', speaker: 'Sophie', text: "Come on. Let's go inside. We can check the [menu]." },
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        partLabel: 'Part 2',
+        title: 'A little problem with the table',
+        sections: [
+          {
+            audioNumber: 2,
+            audioSrc: 'audio/2.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'The friends enter the restaurant. A waiter comes to welcome them.'
+              },
+              { type: 'line', speaker: 'Waiter', text: "Good evening! [Welcome] to our restaurant. Do you have a [reservation]?" },
+              { type: 'line', speaker: 'Emma', text: "Good evening! No, we don't. Could we have a [table for four], please?" },
+              { type: 'line', speaker: 'Waiter', text: "Of course! [Would you like] to sit inside or outside?" },
+              { type: 'line', speaker: 'Jack', text: "Outside, please! The weather is beautiful." },
+              { type: 'line', speaker: 'Sophie', text: "Actually, could we sit inside? It's a little cold for me." },
+              { type: 'line', speaker: 'Emma', text: "Yes, [inside] would be great." },
+              { type: 'line', speaker: 'Waiter', text: "Certainly. Please follow me." },
+              { type: 'line', speaker: 'Tom', text: "Excuse me, [could I ask] if you have any special discounts today?" },
+              { type: 'line', speaker: 'Waiter', text: "Yes! We have a 15% [discount] on our dinner menu before 7 p.m." },
+              { type: 'line', speaker: 'Tom', text: "Excellent! What time is it now?" },
+              { type: 'line', speaker: 'Emma', text: "It's 6:45!" },
+              { type: 'line', speaker: 'Tom', text: "Perfect! We have [fifteen] minutes!" },
+              { type: 'line', speaker: 'Jack', text: "Tom, you look happier about the discount than about [the food]!" },
+            ]
+          }
+        ]
+      },
+      {
+        id: 3,
+        partLabel: 'Part 3',
+        title: 'The menu',
+        sections: [
+          {
+            audioNumber: 3,
+            audioSrc: 'audio/3.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'The waiter brings four menus and some napkins.'
+              },
+              { type: 'line', speaker: 'Waiter', text: "Here are your [menus]. Would you like anything [to drink] while you decide?" },
+              { type: 'line', speaker: 'Emma', text: "Could I have some [still] water, please?" },
+              { type: 'line', speaker: 'Jack', text: "I'd like [sparkling water]." },
+              { type: 'line', speaker: 'Sophie', text: "[Can I have] orange juice, please?" },
+              { type: 'line', speaker: 'Tom', text: "Just water for me, thanks." },
+              { type: 'line', speaker: 'Waiter', text: "Certainly. I'll be back in a moment." },
+              { type: 'line', speaker: 'Jack', text: "So, what [are we going to] order? I'd like to try something new." },
+              { type: 'line', speaker: 'Emma', text: "Let's look. They have a lot of starters. There's tomato soup, vegetable salad and garlic bread." },
+              { type: 'line', speaker: 'Tom', text: "The soup is quite cheap. I think I'll have that." },
+              { type: 'line', speaker: 'Sophie', text: "I'd like the vegetable [salad], please. But I need to check something first." },
+              { type: 'line', speaker: 'Emma', text: "What's wrong?" },
+              { type: 'line', speaker: 'Sophie', text: "I'm [allergic to] nuts. I can't eat anything with nuts in it. Last year, I had a terrible experience in a restaurant." },
+              { type: 'line', speaker: 'Jack', text: "What happened?" },
+              { type: 'line', speaker: 'Sophie', text: "I was travelling with my parents. I [ordered] a salad, but nobody told me it had walnuts. After a few minutes, I started feeling sick. My face became [red], and I couldn't breathe properly. We had to call a doctor. It was really frightening." },
+              { type: 'line', speaker: 'Emma', text: "Oh, that's terrible!" },
+              { type: 'line', speaker: 'Tom', text: "You should always tell the waiter about your [allergy]." },
+              { type: 'line', speaker: 'Sophie', text: "I know. That's why I always ask about the ingredients." },
+              { type: 'line', speaker: 'Jack', text: "Excuse me! [Could you] come here for a moment, please?" },
+              { type: 'line', speaker: 'Waiter', text: "Yes, of course. How can I help you?" },
+              { type: 'line', speaker: 'Sophie', text: "I'm allergic to nuts. Could you tell me if the vegetable salad contains any nuts?" },
+              { type: 'line', speaker: 'Waiter', text: "Let me check with the [kitchen]. One moment, please." },
+            ]
+          },
+          {
+            audioNumber: 4,
+            audioSrc: 'audio/4.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'The waiter goes to the kitchen and returns a minute later.'
+              },
+              { type: 'line', speaker: 'Waiter', text: "Thank you for [waiting]. I'm afraid the salad contains walnuts." },
+              { type: 'line', speaker: 'Sophie', text: "Oh, I see. Could you [recommend] something without nuts?" },
+              { type: 'line', speaker: 'Waiter', text: "Certainly! Our chicken soup is very popular. [It doesn't] contain nuts, and it's made fresh every day. But I'll also ask the chef to check the ingredients." },
+              { type: 'line', speaker: 'Sophie', text: "That sounds perfect. [Thank you]!" },
+            ]
+          }
+        ]
+      },
+      {
+        id: 4,
+        partLabel: 'Part 4',
+        title: 'Something is sold out!',
+        sections: [
+          {
+            audioNumber: 5,
+            audioSrc: 'audio/5.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'The friends are finally ready to order. The waiter comes back with their drinks.'
+              },
+              { type: 'line', speaker: 'Waiter', text: "Here you are. Still water, sparkling water, orange juice and water." },
+              { type: 'line', speaker: 'Emma', text: "Thank you! [We'd like to order] now." },
+              { type: 'line', speaker: 'Waiter', text: "Of course. What would you like for your starters?" },
+              { type: 'line', speaker: 'Tom', text: "[I'd like] tomato soup, please." },
+              { type: 'line', speaker: 'Sophie', text: "Chicken soup for me, please." },
+              { type: 'line', speaker: 'Emma', text: "[Could I have] the garlic bread?" },
+              { type: 'line', speaker: 'Jack', text: "I'd like the vegetable salad." },
+              { type: 'line', speaker: 'Waiter', text: "Certainly. And for your [main courses]?" },
+              { type: 'line', speaker: 'Emma', text: "I'd like grilled chicken with rice." },
+              { type: 'line', speaker: 'Tom', text: "I'll have a beef burger with [fries]." },
+              { type: 'line', speaker: 'Sophie', text: "Could I have grilled [fish] with vegetables, please?" },
+              { type: 'line', speaker: 'Jack', text: "I'd like the seafood pasta." },
+              { type: 'line', speaker: 'Waiter', text: "I'm sorry, but the seafood pasta is [sold out] today." },
+              { type: 'line', speaker: 'Jack', text: "What? Really? But it's [on the menu]!" },
+              { type: 'line', speaker: 'Waiter', text: "I'm very sorry. We sold the last portion a few minutes ago." },
+              { type: 'line', speaker: 'Jack', text: "Oh, no! I really wanted to try it. [What would] you recommend instead?" },
+              { type: 'line', speaker: 'Waiter', text: "I'd recommend our chicken pasta. It's one of our most popular dishes." },
+              { type: 'line', speaker: 'Jack', text: "Hmm. Does it have [cheese]?" },
+              { type: 'line', speaker: 'Waiter', text: "Yes, it does." },
+              { type: 'line', speaker: 'Jack', text: "Perfect! I'll have that, then." },
+              { type: 'line', speaker: 'Emma', text: "Could we also have some [extra napkins], please?" },
+              { type: 'line', speaker: 'Waiter', text: "Certainly. [Shall I] bring some extra [cutlery], too?" },
+              { type: 'line', speaker: 'Emma', text: "Yes, please. Thank you!" },
+            ]
+          }
+        ]
+      },
+      {
+        id: 5,
+        partLabel: 'Part 5',
+        title: "Tom's interesting story",
+        sections: [
+          {
+            audioNumber: 6,
+            audioSrc: 'audio/6.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'The waiter takes the order. While the friends are waiting, Tom tells them about his experience with money abroad.'
+              },
+              { type: 'line', speaker: 'Jack', text: "Tom, why are you always checking [prices and discounts]? Did something happen to you?" },
+              { type: 'line', speaker: 'Tom', text: "Actually, yes! Last summer, I went abroad with my brother. We arrived at the [airport] and needed some local currency." },
+              { type: 'line', speaker: 'Emma', text: "What did you do?" },
+              { type: 'line', speaker: 'Tom', text: "We went to a [currency exchange] office. I changed 200 euros, but the exchange rate was terrible!" },
+              { type: 'line', speaker: 'Sophie', text: "Didn't you check the rate first?" },
+              { type: 'line', speaker: 'Tom', text: "No! I was tired and just wanted [some cash]. Later, my brother found a much better currency exchange office near our [hotel]." },
+              { type: 'line', speaker: 'Jack', text: "That's unlucky!" },
+              { type: 'line', speaker: 'Tom', text: "And that's not all. The next day, I went to an [ATM] to get some more money. I wanted to take out 50 euros, but I accidentally took out 500!" },
+              { type: 'line', speaker: 'Emma', text: "Five hundred?!" },
+              { type: 'line', speaker: 'Tom', text: "Yes! I didn't notice the extra zero. Then I spent half an hour trying to understand where my [money] had gone!" },
+              { type: 'line', speaker: 'Jack', text: "That's hilarious!" },
+              { type: 'line', speaker: 'Tom', text: "It's not funny! That's why I always check prices, discounts and [receipts] now." },
+              { type: 'line', speaker: 'Sophie', text: "Did you get your money back?" },
+              { type: 'line', speaker: 'Tom', text: "No. But at least I learned my lesson." },
+              { type: 'line', speaker: 'Emma', text: "Well, I think [we should] check our [bill] carefully tonight, too!" },
+            ]
+          }
+        ]
+      },
+      {
+        id: 6,
+        partLabel: 'Part 6',
+        title: 'The wrong order',
+        sections: [
+          {
+            audioNumber: 7,
+            audioSrc: 'audio/7.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'After some time, the waiter brings the food. Everyone is hungry and excited.'
+              },
+              { type: 'line', speaker: 'Waiter', text: "Here are your starters. Tomato soup, chicken soup, garlic bread and vegetable salad." },
+              { type: 'line', speaker: 'Sophie', text: "Excuse me! I [ordered] chicken soup, [but] this is vegetable soup." },
+              { type: 'line', speaker: 'Waiter', text: "Oh, I'm terribly sorry! Let me [check] your order." },
+              { type: 'line', speaker: 'Sophie', text: "That's okay. [Could you bring] the chicken soup instead, please?" },
+              { type: 'line', speaker: 'Waiter', text: "Of course. I'll fix that immediately." },
+              { type: 'line', speaker: 'Jack', text: "And I think this is my salad. But I ordered chicken pasta." },
+              { type: 'line', speaker: 'Waiter', text: "Oh! I'm sorry. It seems we've mixed up two [orders]." },
+              { type: 'line', speaker: 'Emma', text: "That's okay. Could you bring the correct dishes, please?" },
+              { type: 'line', speaker: 'Waiter', text: "Certainly. [I'm very sorry] for the mistake." },
+              { type: 'line', speaker: 'Tom', text: "At least my soup is correct!" },
+              { type: 'line', speaker: 'Jack', text: "Lucky you!" },
+            ]
+          },
+          {
+            audioNumber: 8,
+            audioSrc: 'audio/8.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'A few minutes later, the waiter returns with the correct dishes. Everyone starts eating.'
+              },
+              { type: 'line', speaker: 'Emma', text: "Wow! This chicken is [delicious]!" },
+              { type: 'line', speaker: 'Sophie', text: "My soup is really good, too." },
+              { type: 'line', speaker: 'Jack', text: "I think I made the right choice. This pasta is amazing!" },
+              { type: 'line', speaker: 'Tom', text: "And my [burger] is huge! I can't even finish it." },
+              { type: 'line', speaker: 'Emma', text: "[Shall we] order some dessert later?" },
+              { type: 'line', speaker: 'Jack', text: "Definitely! I'd like chocolate cake." },
+              { type: 'line', speaker: 'Sophie', text: "[I'd like] ice cream." },
+              { type: 'line', speaker: 'Tom', text: "I'll think about it. Maybe they have a [discount] on desserts!" },
+            ]
+          }
+        ]
+      },
+      {
+        id: 7,
+        partLabel: 'Part 7',
+        title: 'The bill',
+        sections: [
+          {
+            audioNumber: 9,
+            audioSrc: 'audio/9.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: "After dinner, the friends order desserts and finish their evening. Now it's time to pay."
+              },
+              { type: 'line', speaker: 'Emma', text: "[Excuse me], could we have the bill, please?" },
+              { type: 'line', speaker: 'Waiter', text: "Certainly. I'll bring it right away." },
+              { type: 'line', speaker: 'Tom', text: "Let's see [how much] it is. I hope the discount is [included]!" },
+              { type: 'line', speaker: 'Jack', text: "Relax! We had a great dinner." },
+              { type: 'line', speaker: 'Waiter', text: "Here you are. Thank you for visiting us!" },
+              { type: 'line', speaker: 'Tom', text: "Excuse me. I think there's a mistake. We had a 15% discount, but I can't see it [on the bill]." },
+              { type: 'line', speaker: 'Waiter', text: "Oh, you're right. I'm very sorry. I forgot to add it. I'll correct the bill." },
+              { type: 'line', speaker: 'Emma', text: "Thank you." },
+              { type: 'line', speaker: 'Sophie', text: "And [could] we pay separately, please?" },
+              { type: 'line', speaker: 'Waiter', text: "Of course. Would you like to pay [by card] or [in cash]?" },
+              { type: 'line', speaker: 'Emma', text: "By card, please." },
+              { type: 'line', speaker: 'Tom', text: "I'll pay in cash." },
+              { type: 'line', speaker: 'Jack', text: "I'll pay by card, too." },
+              { type: 'line', speaker: 'Waiter', text: "No problem." },
+              { type: 'line', speaker: 'Tom', text: "Here's 50 euros. How much is my part?" },
+              { type: 'line', speaker: 'Waiter', text: "[Your part] is 37 euros." },
+              { type: 'line', speaker: 'Tom', text: "So, I should get 13 euros in [change], right?" },
+              { type: 'line', speaker: 'Waiter', text: "That's correct. Here you are." },
+              { type: 'line', speaker: 'Tom', text: "Thank you! And here's a [little tip] for the good [service]." },
+              { type: 'line', speaker: 'Jack', text: "Wait! Are we supposed to leave tips here?" },
+              { type: 'line', speaker: 'Emma', text: "It depends on the country and the restaurant. But it's common in many places." },
+              { type: 'line', speaker: 'Sophie', text: "The waiter was [polite], so I think a small [tip] is a nice idea." },
+            ]
+          }
+        ]
+      },
+      {
+        id: 8,
+        partLabel: 'Part 8',
+        title: 'One last surprise',
+        sections: [
+          {
+            audioNumber: 10,
+            audioSrc: 'audio/10.mp3',
+            items: [
+              {
+                type: 'narrator',
+                text: 'The friends are ready to leave. But suddenly, Jack looks at his receipt.'
+              },
+              { type: 'line', speaker: 'Jack', text: "Wait a minute! I have a problem!" },
+              { type: 'line', speaker: 'Emma', text: "What happened now?" },
+              { type: 'line', speaker: 'Jack', text: "Look at this [receipt]! They charged me for two desserts, but I only [ordered] one!" },
+              { type: 'line', speaker: 'Tom', text: "Oh, come on! Not another mistake!" },
+              { type: 'line', speaker: 'Jack', text: "[Excuse me]! Could you help me, please?" },
+              { type: 'line', speaker: 'Waiter', text: "Certainly. What's the problem?" },
+              { type: 'line', speaker: 'Jack', text: "I think there's an [extra dessert] on my receipt. Could you check it, please?" },
+              { type: 'line', speaker: 'Waiter', text: "Of course. Let me see. Oh, you're absolutely right. I'm very sorry about that." },
+              { type: 'line', speaker: 'Jack', text: "Could I get a [refund] for the extra dessert?" },
+              { type: 'line', speaker: 'Waiter', text: "Certainly. I'll ask the [manager] to help you." },
+            ]
+          },
+          {
+            audioNumber: 11,
+            audioSrc: 'audio/11.mp3',
+            items: [
+              { type: 'line', speaker: 'Manager', text: "Good evening! I'm the manager. I understand there's a problem with your [receipt]." },
+              { type: 'line', speaker: 'Jack', text: "Yes. I paid for [two desserts], but I only ordered one." },
+              { type: 'line', speaker: 'Manager', text: "I'm very sorry. We can give you a refund for the extra dessert. [Would] that be okay?" },
+              { type: 'line', speaker: 'Jack', text: "Yes, that would be great. Thank you!" },
+              { type: 'line', speaker: 'Manager', text: "No problem. And here's a small discount for your next visit. We hope you'll come back!" },
+              { type: 'line', speaker: 'Tom', text: "A discount? Now that's what I call [good service]!" },
+              { type: 'line', speaker: 'Emma', text: "Well, I think we've had enough surprises for one evening." },
+              { type: 'line', speaker: 'Sophie', text: "At least everything is okay now!" },
+              { type: 'line', speaker: 'Jack', text: "Yes. But next time, I'm checking the receipt before I pay!" },
+              { type: 'line', speaker: 'Tom', text: "And I'm checking the [currency exchange] rate before I travel!" },
+              { type: 'line', speaker: 'Emma', text: "And I'm checking [the menu] before we enter the restaurant!" },
+              { type: 'line', speaker: 'Sophie', text: "And I'm always asking about [ingredients]!" },
+              { type: 'line', speaker: 'Jack', text: "So, [shall we] go back to the hotel?" },
+              { type: 'line', speaker: 'Emma', text: "Yes! I'm tired." },
+              { type: 'line', speaker: 'Tom', text: "Wait! Could we stop at an [ATM] first? I need some cash." },
+              {
+                type: 'narrator',
+                text: "The friends laugh and leave the restaurant. It was a long evening, but they learned one important thing: when travelling abroad, it's always good to be polite, ask questions and check your bill!"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. FINAL TASKS DATA (PAGE 9)
+     * =========================================================================
+     */
+    const FINAL_TASKS = {
+      trueFalse: [
+        { id: 'tf1', text: 'The friends had a reservation before arriving at the restaurant.', answer: false },
+        { id: 'tf2', text: 'The restaurant offered a 15% discount on the dinner menu before 7 p.m.', answer: true },
+        { id: 'tf3', text: 'Sophie is allergic to seafood.', answer: false },
+        { id: 'tf4', text: 'Tom accidentally took out 500 euros from an ATM last summer.', answer: true },
+        { id: 'tf5', text: 'Jack ordered chicken pasta because the seafood pasta was sold out.', answer: true },
+        { id: 'tf6', text: 'The waiter remembered to include the 15% discount on the first bill.', answer: false },
+      ],
+      vocabulary: [
+        {
+          id: 'voc1',
+          word: 'sold out',
+          question: 'What does "sold out" mean in a restaurant?',
+          options: [
+            'The dish is on special discount today.',
+            'There is none left because all portions have been bought.',
+            'The dish is served cold.',
+          ],
+          answerIndex: 1,
+        },
+        {
+          id: 'voc2',
+          word: 'receipt',
+          question: 'What is a "receipt"?',
+          options: [
+            'A written proof showing what you paid for.',
+            'A list of ingredients used by the chef.',
+            'A small extra amount of money given for good service.',
+          ],
+          answerIndex: 0,
+        },
+        {
+          id: 'voc3',
+          word: 'refund',
+          question: 'What does it mean to get a "refund"?',
+          options: [
+            'To pay for everyone at the table.',
+            'To exchange local currency at the airport.',
+            'To receive your money back when there is a mistake or problem.',
+          ],
+          answerIndex: 2,
+        },
+        {
+          id: 'voc4',
+          word: 'cutlery',
+          question: 'What is "cutlery"?',
+          options: [
+            'Paper or cloth used to wipe your mouth and hands.',
+            'Knives, forks, and spoons used for eating.',
+            'Small dishes eaten before the main course.',
+          ],
+          answerIndex: 1,
+        },
+        {
+          id: 'voc5',
+          word: 'currency exchange',
+          question: 'What is a "currency exchange" office?',
+          options: [
+            'A place where you change money from one country into another.',
+            'A desk where you book a restaurant table.',
+            'A machine that prints restaurant receipts.',
+          ],
+          answerIndex: 0,
+        },
+        {
+          id: 'voc6',
+          word: 'tip',
+          question: 'What is a "tip" in a restaurant?',
+          options: [
+            'The money you get back after paying with cash.',
+            'A 15% discount before 7 p.m.',
+            'A small extra amount of money given to a waiter for good service.',
+          ],
+          answerIndex: 2,
+        },
+      ],
+    };
+
+    /**
+     * =========================================================================
+     * 4. SMART ANSWER NORMALIZATION & VALIDATION
+     * Handles case, whitespace, apostrophes, contractions <-> expanded forms,
+     * and numeric equivalents.
+     * =========================================================================
+     */
+    function canonicalizeAnswer(raw) {
+      if (!raw) return '';
+      let s = raw
+        .toLowerCase()
+        .replace(/[\u2018\u2019\u02BC`]/g, "'") // normalize curly apostrophes
+        .replace(/\s+/g, ' ')                   // collapse spaces
+        .trim();
+
+      // Expand contractions into canonical full forms so both forms match identically
+      const replacements = [
+        [/\bcan't\b/g, 'cannot'],
+        [/\bcan not\b/g, 'cannot'],
+        [/\bwon't\b/g, 'will not'],
+        [/\bdon't\b/g, 'do not'],
+        [/\bdoesn't\b/g, 'does not'],
+        [/\bdidn't\b/g, 'did not'],
+        [/\bcouldn't\b/g, 'could not'],
+        [/\bwouldn't\b/g, 'would not'],
+        [/\bshouldn't\b/g, 'should not'],
+        [/\bisn't\b/g, 'is not'],
+        [/\baren't\b/g, 'are not'],
+        [/\bwasn't\b/g, 'was not'],
+        [/\bweren't\b/g, 'were not'],
+        [/\bhaven't\b/g, 'have not'],
+        [/\bhasn't\b/g, 'has not'],
+        [/\bi'm\b/g, 'i am'],
+        [/\byou're\b/g, 'you are'],
+        [/\bwe're\b/g, 'we are'],
+        [/\bthey're\b/g, 'they are'],
+        [/\bit's\b/g, 'it is'],
+        [/\bthat's\b/g, 'that is'],
+        [/\bwhat's\b/g, 'what is'],
+        [/\bthere's\b/g, 'there is'],
+        [/\bhere's\b/g, 'here is'],
+        [/\bi'd\b/g, 'i would'],
+        [/\bwe'd\b/g, 'we would'],
+        [/\byou'd\b/g, 'you would'],
+        [/\bhe'd\b/g, 'he would'],
+        [/\bshe'd\b/g, 'she would'],
+        [/\bthey'd\b/g, 'they would'],
+        [/\bi'll\b/g, 'i will'],
+        [/\bwe'll\b/g, 'we will'],
+        [/\byou'll\b/g, 'you will'],
+        [/\bthey'll\b/g, 'they will'],
+        [/\blet's\b/g, 'let us'],
+        // Numeric equivalents
+        [/\b15\b/g, 'fifteen'],
+        [/\b2\b/g, 'two'],
+      ];
+
+      for (const [pattern, replacement] of replacements) {
+        s = s.replace(pattern, replacement);
+      }
+
+      return s.replace(/\s+/g, ' ').trim();
+    }
+
+    function isAnswerCorrect(userInput, expectedAnswer) {
+      return canonicalizeAnswer(userInput) === canonicalizeAnswer(expectedAnswer);
+    }
+
+    /**
+     * =========================================================================
+     * 5. APPLICATION STATE & AUDIO MANAGEMENT
+     * =========================================================================
+     */
+    const TOTAL_PAGES = 9; // 8 dialogue pages + 1 final tasks page
+    let currentPageIndex = 0; // 0 to 8
+
+    // Active audio elements on the current page: { [audioNumber]: HTMLAudioElement }
+    let activeAudios = {};
+
+    // Saved blank inputs per page so switching pages preserves user progress
+    let savedBlanks = {};
+
+    // Final tasks user selections
+    let finalAnswers = {
+      tf: {},
+      voc: {},
+    };
+
+    /**
+     * Pause all currently active audio elements and update their play/pause icons.
+     */
+    function pauseAllAudio(exceptNumber = null) {
+      Object.entries(activeAudios).forEach(([num, audioObj]) => {
+        if (String(num) !== String(exceptNumber)) {
+          audioObj.pause();
+          updateAudioPlayIcon(num, false);
+        }
+      });
+    }
+
+    /**
+     * Update the Play/Pause SVG icon for a specific audio player.
+     */
+    function updateAudioPlayIcon(audioNumber, isPlaying) {
+      const btn = document.getElementById(`play-btn-${audioNumber}`);
+      if (!btn) return;
+      if (isPlaying) {
+        btn.setAttribute('aria-label', 'Pause');
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+        `;
+      } else {
+        btn.setAttribute('aria-label', 'Play');
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"/>
+          </svg>
+        `;
+      }
+    }
+
+    /**
+     * Toggle play/pause for a given audio number.
+     */
+    function toggleAudio(audioNumber) {
+      const audio = activeAudios[audioNumber];
+      const statusEl = document.getElementById(`audio-status-${audioNumber}`);
+      if (!audio) return;
+
+      if (audio.paused) {
+        pauseAllAudio(audioNumber);
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              updateAudioPlayIcon(audioNumber, true);
+              if (statusEl) statusEl.classList.add('hidden');
+            })
+            .catch(() => {
+              updateAudioPlayIcon(audioNumber, false);
+              if (statusEl) {
+                statusEl.textContent = `Could not load audio/${audioNumber}.mp3`;
+                statusEl.classList.remove('hidden');
+              }
+            });
+        }
+      } else {
+        audio.pause();
+        updateAudioPlayIcon(audioNumber, false);
+      }
+    }
+
+    /**
+     * Seek audio forward or backward by deltaSeconds (-5 or +5).
+     */
+    function seekAudio(audioNumber, deltaSeconds) {
+      const audio = activeAudios[audioNumber];
+      if (!audio) return;
+      try {
+        const targetTime = Math.max(0, (audio.currentTime || 0) + deltaSeconds);
+        if (!isNaN(audio.duration) && isFinite(audio.duration)) {
+          audio.currentTime = Math.min(audio.duration, targetTime);
+        } else {
+          audio.currentTime = targetTime;
+        }
+      } catch (e) {
+        // Ignore seek errors if audio metadata is not yet loaded
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. RENDERING HELPERS
+     * =========================================================================
+     */
+    function updateHeaderProgress() {
+      const stepBadge = document.getElementById('step-badge');
+      const progressBar = document.getElementById('progress-bar');
+
+      const percent = Math.round(((currentPageIndex + 1) / TOTAL_PAGES) * 100);
+      progressBar.style.width = `${percent}%`;
+      stepBadge.textContent = `Page ${currentPageIndex + 1} of ${TOTAL_PAGES}`;
+    }
+
+    /**
+     * Build the always-available Previous / Next navigation bar for every page.
+     */
+    function renderPageNavigation() {
+      const isFirst = currentPageIndex === 0;
+      const isLast = currentPageIndex === TOTAL_PAGES - 1;
+
+      return `
+        <div class="mt-8 pt-6 border-t border-stone-200/80 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onclick="goToPrevPage()"
+            ${isFirst ? 'disabled' : ''}
+            class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-semibold text-sm sm:text-base transition flex items-center gap-2 ${
+              isFirst
+                ? 'bg-stone-100 text-stone-400 border border-stone-200 cursor-not-allowed'
+                : 'bg-white hover:bg-stone-100 active:scale-95 text-stone-700 border border-stone-300 shadow-sm'
+            }"
+          >
+            <span aria-hidden="true">&larr;</span>
+            <span>Previous</span>
+          </button>
+
+          <span class="text-xs sm:text-sm font-medium text-stone-400">
+            Page ${currentPageIndex + 1} / ${TOTAL_PAGES}
+          </span>
+
+          <button
+            type="button"
+            onclick="goToNextPage()"
+            ${isLast ? 'disabled' : ''}
+            class="px-5 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold text-sm sm:text-base transition flex items-center gap-2 ${
+              isLast
+                ? 'bg-stone-100 text-stone-400 border border-stone-200 cursor-not-allowed'
+                : 'bg-gradient-to-r from-terracotta to-amber-500 hover:from-amber-600 hover:to-terracotta active:scale-95 text-white shadow-md'
+            }"
+          >
+            <span>Next</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * Build the minimal 3-button audio player HTML:
+     * ONLY Rewind -5s, Play/Pause, Forward +5s + simple label.
+     */
+    function renderAudioPlayer(audioNumber) {
+      return `
+        <div class="my-5 bg-white border border-stone-200/90 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </span>
+            <div>
+              <span class="font-semibold text-stone-800 text-sm sm:text-base">Audio ${audioNumber}</span>
+              <p id="audio-status-${audioNumber}" class="hidden text-xs text-rose-600 mt-0.5"></p>
+            </div>
+          </div>
+
+          <!-- Strictly ONLY 3 controls: -5s, Play/Pause, +5s -->
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              onclick="seekAudio(${audioNumber}, -5)"
+              class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5"
+              title="Rewind 5 seconds"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              <span>-5s</span>
+            </button>
+
+            <button
+              id="play-btn-${audioNumber}"
+              type="button"
+              onclick="toggleAudio(${audioNumber})"
+              aria-label="Play"
+              class="w-12 h-12 rounded-full bg-gradient-to-br from-terracotta to-amber-500 hover:from-amber-600 hover:to-terracotta active:scale-95 text-white shadow-md flex items-center justify-center transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              onclick="seekAudio(${audioNumber}, 5)"
+              class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5"
+              title="Forward 5 seconds"
+            >
+              <span>+5s</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                <path d="M21 3v5h-5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Parse dialogue text and replace [bracketed answers] with styled input fields.
+     */
+    function parseDialogueLine(text, blankCounterObj, pageId) {
+      return text.replace(/\[([^\]]+)\]/g, (_, answer) => {
+        const idx = blankCounterObj.count++;
+        // Calculate comfortable width in ch units based on expected phrase length
+        const widthCh = Math.max(answer.length + 3, 9);
+        const escapedAnswer = answer.replace(/"/g, '&quot;');
+        const savedVal = ((savedBlanks[pageId] && savedBlanks[pageId][idx]) || '').replace(/"/g, '&quot;');
+
+        return `
+          <span class="inline-flex items-center align-baseline mx-0.5 my-0.5">
+            <input
+              type="text"
+              data-page-id="${pageId}"
+              data-blank-id="${idx}"
+              data-answer="${escapedAnswer}"
+              value="${savedVal}"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              style="width: ${widthCh}ch; max-width: 100%;"
+              class="blank-input px-2.5 py-0.5 text-sm sm:text-base font-medium text-stone-800 bg-white border-2 border-stone-300 rounded-lg text-center"
+              placeholder="..."
+              oninput="handleBlankInput(this)"
+            />
+          </span>
+        `;
+      });
+    }
+
+    /**
+     * Save typed value and clear red/green validation styling when the student edits an input.
+     */
+    function handleBlankInput(inputEl) {
+      const pageId = inputEl.getAttribute('data-page-id');
+      const blankId = inputEl.getAttribute('data-blank-id');
+      if (!savedBlanks[pageId]) savedBlanks[pageId] = {};
+      savedBlanks[pageId][blankId] = inputEl.value;
+
+      inputEl.classList.remove(
+        'border-emerald-500', 'bg-emerald-50', 'text-emerald-800',
+        'border-rose-500', 'bg-rose-50', 'text-rose-800'
+      );
+      inputEl.classList.add('border-stone-300', 'bg-white', 'text-stone-800');
+    }
+
+    /**
+     * Render a dialogue page (Pages 1–8).
+     */
+    function renderDialoguePage(pageData) {
+      const container = document.getElementById('app-container');
+      const blankCounter = { count: 0 };
+
+      let sectionsHtml = '';
+
+      pageData.sections.forEach((section, sIdx) => {
+        // Audio player block
+        sectionsHtml += renderAudioPlayer(section.audioNumber);
+
+        // Dialogue & Narrator items
+        let itemsHtml = '';
+        section.items.forEach((item) => {
+          if (item.type === 'narrator') {
+            itemsHtml += `
+              <div class="my-4 px-5 py-4 rounded-2xl bg-parchment border-l-4 border-amber-500/80 text-stone-700 shadow-sm">
+                <div class="text-xs font-sans font-bold uppercase tracking-wider text-amber-800/80 mb-1">
+                  Narrator
+                </div>
+                <p class="font-serif italic text-base sm:text-lg leading-relaxed text-stone-700">
+                  “${item.text}”
+                </p>
+              </div>
+            `;
+          } else {
+            const sp = SPEAKERS[item.speaker];
+            const parsedLine = parseDialogueLine(item.text, blankCounter, pageData.id);
+
+            itemsHtml += `
+              <div class="py-3 px-4 rounded-2xl ${sp.cardBg} border-l-4 ${sp.leftBorder} border border-stone-200/50 transition">
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3">
+                  <span class="inline-block self-start px-2.5 py-0.5 rounded-full text-xs font-bold border ${sp.badgeBg} ${sp.badgeText} ${sp.badgeBorder} shrink-0">
+                    ${sp.name}
+                  </span>
+                  <p class="text-sm sm:text-base leading-loose text-stone-800 flex-1">
+                    ${parsedLine}
+                  </p>
+                </div>
+              </div>
+            `;
+          }
+        });
+
+        sectionsHtml += `<div class="space-y-2.5 ${sIdx < pageData.sections.length - 1 ? 'mb-8 pb-6 border-b border-dashed border-stone-300' : ''}">${itemsHtml}</div>`;
+      });
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-5 sm:p-8 fade-in">
+          <!-- Page Title Header -->
+          <div class="text-center mb-6 pb-5 border-b border-stone-100">
+            <span class="inline-block px-3 py-1 rounded-full bg-terracotta/10 text-terracotta text-xs font-bold uppercase tracking-wider mb-2">
+              ${pageData.partLabel}
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-800">
+              ${pageData.title}
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1.5">
+              Listen to the audio and fill in the missing words.
+            </p>
+          </div>
+
+          <!-- Sections (Audio + Dialogue) -->
+          ${sectionsHtml}
+
+          <!-- Feedback & Action Buttons -->
+          <div class="mt-8 pt-6 border-t border-stone-100 flex flex-col items-center gap-4">
+            <div id="check-feedback" class="hidden w-full text-center px-4 py-3 rounded-2xl text-sm font-semibold"></div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+              <button
+                type="button"
+                onclick="checkCurrentDialoguePage()"
+                class="px-7 py-3 rounded-2xl bg-stone-800 hover:bg-stone-900 active:scale-95 text-white font-semibold text-sm sm:text-base shadow-sm transition"
+              >
+                Check Answers
+              </button>
+            </div>
+          </div>
+
+          <!-- Always-available Previous / Next Navigation -->
+          ${renderPageNavigation()}
+        </div>
+      `;
+
+      // Initialize Audio objects for this page
+      activeAudios = {};
+      pageData.sections.forEach((section) => {
+        const audio = new Audio(section.audioSrc);
+        audio.preload = 'metadata';
+        audio.addEventListener('ended', () => {
+          updateAudioPlayIcon(section.audioNumber, false);
+        });
+        activeAudios[section.audioNumber] = audio;
+      });
+    }
+
+    /**
+     * Validate all blanks on the current dialogue page.
+     */
+    function checkCurrentDialoguePage() {
+      const inputs = document.querySelectorAll('.blank-input');
+      const feedbackEl = document.getElementById('check-feedback');
+
+      let correctCount = 0;
+      const totalCount = inputs.length;
+
+      inputs.forEach((input) => {
+        const expected = input.getAttribute('data-answer');
+        const userVal = input.value;
+
+        input.classList.remove(
+          'border-stone-300', 'bg-white', 'text-stone-800',
+          'border-emerald-500', 'bg-emerald-50', 'text-emerald-800',
+          'border-rose-500', 'bg-rose-50', 'text-rose-800'
+        );
+
+        if (isAnswerCorrect(userVal, expected)) {
+          correctCount++;
+          input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+        } else {
+          input.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-800');
+        }
+      });
+
+      feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+
+      if (correctCount === totalCount) {
+        feedbackEl.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+        feedbackEl.innerHTML = `Excellent! All ${totalCount} blanks are correct!`;
+      } else {
+        feedbackEl.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+        feedbackEl.innerHTML = `You got <strong>${correctCount} out of ${totalCount}</strong> correct. Fix the red blanks and check again!`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. FINAL TASKS PAGE (PAGE 9)
+     * =========================================================================
+     */
+    function renderFinalTasksPage() {
+      const container = document.getElementById('app-container');
+      activeAudios = {};
+
+      // Task 1: True or False
+      const tfHtml = FINAL_TASKS.trueFalse
+        .map((q, idx) => `
+          <div id="card-${q.id}" class="p-4 rounded-2xl bg-stone-50/80 border border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+            <p class="text-sm sm:text-base text-stone-800 font-medium">
+              <span class="text-stone-400 font-bold mr-1.5">${idx + 1}.</span>${q.text}
+            </p>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="selectTF('${q.id}', true)"
+                id="btn-${q.id}-true"
+                class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 transition"
+              >
+                True
+              </button>
+              <button
+                type="button"
+                onclick="selectTF('${q.id}', false)"
+                id="btn-${q.id}-false"
+                class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 transition"
+              >
+                False
+              </button>
+            </div>
+          </div>
+        `)
+        .join('');
+
+      // Task 2: Vocabulary Check
+      const vocHtml = FINAL_TASKS.vocabulary
+        .map((q, idx) => {
+          const optionsHtml = q.options
+            .map((opt, optIdx) => `
+              <button
+                type="button"
+                onclick="selectVoc('${q.id}', ${optIdx})"
+                id="voc-${q.id}-${optIdx}"
+                class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 font-medium transition"
+              >
+                ${opt}
+              </button>
+            `)
+            .join('');
+
+          return `
+            <div id="card-${q.id}" class="p-4 rounded-2xl bg-stone-50/80 border border-stone-200/80 space-y-3 transition">
+              <p class="text-sm sm:text-base text-stone-800 font-semibold">
+                <span class="text-stone-400 font-bold mr-1.5">${idx + 1}.</span>
+                ${q.question}
+              </p>
+              <div class="space-y-2">
+                ${optionsHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-5 sm:p-8 fade-in space-y-10">
+          <!-- Header -->
+          <div class="text-center pb-5 border-b border-stone-100">
+            <span class="inline-block px-3 py-1 rounded-full bg-sage/15 text-sage text-xs font-bold uppercase tracking-wider mb-2">
+              Final Tasks
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-800">
+              Post-Listening Review
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1.5">
+              Complete these two short tasks to test your understanding of the story.
+            </p>
+          </div>
+
+          <!-- Task 1 -->
+          <section class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-terracotta/15 text-terracotta font-bold text-sm flex items-center justify-center">1</span>
+              <h3 class="font-serif text-xl font-bold text-stone-800">True or False</h3>
+            </div>
+            <div class="space-y-2.5">${tfHtml}</div>
+          </section>
+
+          <!-- Task 2 -->
+          <section class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm flex items-center justify-center">2</span>
+              <h3 class="font-serif text-xl font-bold text-stone-800">Restaurant Vocabulary Check</h3>
+            </div>
+            <div class="space-y-3">${vocHtml}</div>
+          </section>
+
+          <!-- Submit Button & Results Card -->
+          <div class="pt-6 border-t border-stone-100 flex flex-col items-center gap-5">
+            <button
+              type="button"
+              onclick="checkFinalTasks()"
+              class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-terracotta to-amber-500 hover:from-amber-600 hover:to-terracotta active:scale-95 text-white font-bold text-sm sm:text-base shadow-md transition"
+            >
+              Check Final Tasks
+            </button>
+
+            <div id="final-result-card" class="hidden w-full rounded-3xl p-6 text-center border"></div>
+          </div>
+
+          <!-- Always-available Previous / Next Navigation -->
+          ${renderPageNavigation()}
+        </div>
+      `;
+
+      // Restore any previously selected Final Task answers
+      Object.entries(finalAnswers.tf).forEach(([id, val]) => selectTF(id, val));
+      Object.entries(finalAnswers.voc).forEach(([id, optIdx]) => selectVoc(id, optIdx));
+    }
+
+    function selectTF(id, val) {
+      finalAnswers.tf[id] = val;
+      const btnT = document.getElementById(`btn-${id}-true`);
+      const btnF = document.getElementById(`btn-${id}-false`);
+
+      [btnT, btnF].forEach((b) => {
+        b.classList.remove('bg-stone-800', 'text-white', 'border-stone-800');
+        b.classList.add('bg-white', 'text-stone-700', 'border-stone-300');
+      });
+
+      const activeBtn = val ? btnT : btnF;
+      activeBtn.classList.remove('bg-white', 'text-stone-700', 'border-stone-300');
+      activeBtn.classList.add('bg-stone-800', 'text-white', 'border-stone-800');
+    }
+
+    function selectVoc(id, optIdx) {
+      finalAnswers.voc[id] = optIdx;
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById(`voc-${id}-${i}`);
+        if (!btn) continue;
+        if (i === optIdx) {
+          btn.classList.remove('bg-white', 'border-stone-200', 'text-stone-700');
+          btn.classList.add('bg-amber-50', 'border-amber-500', 'text-amber-900', 'ring-1', 'ring-amber-400');
+        } else {
+          btn.classList.remove('bg-amber-50', 'border-amber-500', 'text-amber-900', 'ring-1', 'ring-amber-400');
+          btn.classList.add('bg-white', 'border-stone-200', 'text-stone-700');
+        }
+      }
+    }
+
+    function markCardResult(cardId, isCorrect) {
+      const card = document.getElementById(`card-${cardId}`);
+      if (!card) return;
+      card.classList.remove('bg-stone-50/80', 'border-stone-200/80', 'bg-emerald-50/70', 'border-emerald-400', 'bg-rose-50/70', 'border-rose-400');
+      if (isCorrect) {
+        card.classList.add('bg-emerald-50/70', 'border-emerald-400');
+      } else {
+        card.classList.add('bg-rose-50/70', 'border-rose-400');
+      }
+    }
+
+    function checkFinalTasks() {
+      let score = 0;
+      const total = FINAL_TASKS.trueFalse.length + FINAL_TASKS.vocabulary.length;
+
+      // Grade Task 1
+      FINAL_TASKS.trueFalse.forEach((q) => {
+        const ok = finalAnswers.tf[q.id] === q.answer;
+        if (ok) score++;
+        markCardResult(q.id, ok);
+      });
+
+      // Grade Task 2
+      FINAL_TASKS.vocabulary.forEach((q) => {
+        const ok = finalAnswers.voc[q.id] === q.answerIndex;
+        if (ok) score++;
+        markCardResult(q.id, ok);
+      });
+
+      // Display Result Card
+      const resultCard = document.getElementById('final-result-card');
+      const isPerfect = score === total;
+      const isGreat = score >= Math.ceil(total * 0.75);
+
+      resultCard.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-amber-50', 'border-amber-200');
+      resultCard.classList.add(isGreat ? 'bg-emerald-50' : 'bg-amber-50', isGreat ? 'border-emerald-200' : 'border-amber-200');
+
+      const headline = isPerfect
+        ? 'Bon Appétit! Perfect Score!'
+        : isGreat
+        ? 'Well Done! Great Listening!'
+        : 'Good Effort! Try Reviewing the Red Cards';
+
+      resultCard.innerHTML = `
+        <div class="text-3xl mb-2">${isPerfect ? '🌟' : isGreat ? '🎉' : '🍽️'}</div>
+        <h4 class="font-serif text-2xl font-bold text-stone-800">${headline}</h4>
+        <p class="text-stone-600 mt-1 text-sm sm:text-base">
+          You scored <strong class="text-stone-900 text-lg">${score} / ${total}</strong> on the Final Tasks.
+        </p>
+        <div class="mt-5">
+          <button
+            type="button"
+            onclick="startOver()"
+            class="px-6 py-2.5 rounded-2xl bg-stone-800 hover:bg-stone-900 active:scale-95 text-white font-semibold text-sm shadow-sm transition"
+          >
+            Start Over
+          </button>
+        </div>
+      `;
+
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /**
+     * =========================================================================
+     * 8. NAVIGATION & INITIALIZATION
+     * =========================================================================
+     */
+    function renderCurrentPage() {
+      pauseAllAudio();
+      updateHeaderProgress();
+
+      if (currentPageIndex < DIALOGUE_PAGES.length) {
+        renderDialoguePage(DIALOGUE_PAGES[currentPageIndex]);
+      } else {
+        renderFinalTasksPage();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToPrevPage() {
+      if (currentPageIndex > 0) {
+        currentPageIndex--;
+        renderCurrentPage();
+      }
+    }
+
+    function goToNextPage() {
+      if (currentPageIndex < TOTAL_PAGES - 1) {
+        currentPageIndex++;
+        renderCurrentPage();
+      }
+    }
+
+    function startOver() {
+      currentPageIndex = 0;
+      savedBlanks = {};
+      finalAnswers = { tf: {}, voc: {} };
+      renderCurrentPage();
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentPage();
+    });
+  </script>
+</body>
+</html>
